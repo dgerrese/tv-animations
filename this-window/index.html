@@ -320,9 +320,10 @@ function drawSanta(dt) {
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
 }
 // ?t= jumps ahead (for previews)
+// the first frame's time can lie before this line (it does on Chromecasts), hence dt >= 0 below
 let last = performance.now(), t = num('t', 0);
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; t += dt;
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.drawImage(outside, 0, 0);
   ctx.save(); ctx.beginPath(); ctx.rect(win.x, win.y, win.w, win.h); ctx.clip();

@@ -224,9 +224,10 @@ function step(p, dt) {
 // warm up so the fire is already burning on the first frame
 for (let i = 0; i < 120; i++) { t += 1 / 30; parts.forEach(p => step(p, 1 / 30)); }
 
+// the first frame's time can lie before this line (it does on Chromecasts), hence dt >= 0 below
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; t += dt;
   const flick = 0.75 + 0.15 * Math.sin(t * 7.3) + 0.1 * Math.sin(t * 13.1 + 1);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.drawImage(scene, 0, 0);
