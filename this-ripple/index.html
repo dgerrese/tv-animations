@@ -51,7 +51,8 @@ function step(state, t, v, aspect, margin) {
   }
 }
 
-const frag = `#version 300 es
+// written for WebGL2; webgl1() below adapts it for older devices
+const frag = `
 precision highp float;
 in highp vec2 qt_TexCoord0;
 out vec4 fragColor;
@@ -133,7 +134,14 @@ void main() {
     fragColor = vec4(col4.rgb, 1.0);
 }`;
 
-const cv = document.getElementById('c'), gl = cv.getContext('webgl2');
+// older Chromecasts have only WebGL1: there, use its extensions for dFdx and textureGrad. Without
+// texture LOD the mask is sampled plainly (a few dark dots on tile edges), better than a black screen.
+const cv = document.getElementById('c'), gl2 = cv.getContext('webgl2'), gl = gl2 || cv.getContext('webgl');
+const lod = !gl2 && gl.getExtension('EXT_shader_texture_lod');
+if (!gl2) gl.getExtension('OES_standard_derivatives');
+const webgl1 = src => '#extension GL_OES_standard_derivatives : enable\n' +
+  (lod ? '#extension GL_EXT_shader_texture_lod : enable\n#define textureGrad texture2DGradEXT\n' : '#define textureGrad(t, uv, x, y) texture2D(t, uv)\n') +
+  src.replace('in highp vec2', 'varying highp vec2').replace('out vec4 fragColor;', '').replace('fragColor =', 'gl_FragColor =');
 function shader(type, src) {
   const s = gl.createShader(type);
   gl.shaderSource(s, src);
@@ -143,9 +151,9 @@ function shader(type, src) {
 }
 const prog = gl.createProgram();
 // the same qt_TexCoord0 as Qt's ShaderEffect: (0,0) top-left
-gl.attachShader(prog, shader(gl.VERTEX_SHADER, '#version 300 es\nin vec2 v; out highp vec2 qt_TexCoord0;' +
+gl.attachShader(prog, shader(gl.VERTEX_SHADER, (gl2 ? '#version 300 es\nin vec2 v; out' : 'attribute vec2 v; varying') + ' highp vec2 qt_TexCoord0;' +
   'void main() { qt_TexCoord0 = vec2(v.x * 0.5 + 0.5, 0.5 - v.y * 0.5); gl_Position = vec4(v, 0.0, 1.0); }'));
-gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, frag));
+gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, gl2 ? '#version 300 es\n' + frag : webgl1(frag)));
 gl.bindAttribLocation(prog, 0, 'v');
 gl.linkProgram(prog);
 gl.useProgram(prog);
@@ -170,6 +178,8 @@ function drawMask() {
   if (!svg.complete || !cv.height) return;
   const h = Math.max(64, Math.round(cv.height / ROWS)) * 2, c = document.createElement('canvas');
   c.height = h; c.width = Math.round(h * 144 / 162.564);
+  // WebGL1 only mipmaps power-of-two textures; stretching is fine, the shader samples in 0..1
+  if (!gl2) [c.width, c.height] = [c.width, c.height].map(n => 2 ** Math.ceil(Math.log2(n)));
   c.getContext('2d').drawImage(svg, 0, 0, c.width, c.height);
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
