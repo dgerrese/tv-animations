@@ -1,0 +1,274 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>th[is] Coffee</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  svg { display: none; }
+  /* a fixed stage the size of the room picture, scaled to cover the screen; everything is placed in stage px */
+  #stage { position: absolute; left: 0; top: 0; width: 1672px; height: 941px; transform-origin: 0 0; }
+  #stage canvas, #stage div, #stage img { position: absolute; }
+  /* only transform and opacity animate: the GPU moves finished layers, nothing is repainted */
+  .anim { will-change: transform, opacity; }
+  @keyframes fall { from { transform: translateY(0); } to { transform: translateY(450px); } }
+  @keyframes steamA {
+    0% { transform: translate(0, 0) scale(0.5, 0.6); opacity: 0; }
+    25% { opacity: 0.7; }
+    60% { transform: translate(14px, -110px) scale(0.9, 1.1); }
+    100% { transform: translate(-10px, -210px) scale(1.3, 1.5); opacity: 0; }
+  }
+  @keyframes steamB {
+    0% { transform: translate(0, 0) scale(0.5, 0.6); opacity: 0; }
+    25% { opacity: 0.7; }
+    60% { transform: translate(-16px, -100px) scale(1, 1.1); }
+    100% { transform: translate(8px, -200px) scale(1.4, 1.5); opacity: 0; }
+  }
+  @keyframes breathe { from { transform: scale(1, 1); } to { transform: scale(1.01, 1.03); } }
+  /* lights in the city: a faulty bulb, a TV's changing glow, a light switched off and on */
+  @keyframes flicker {
+    0%, 60% { opacity: 0; } 61% { opacity: 0.4; } 62.5% { opacity: 0.1; } 64% { opacity: 0.45; } 66%, 100% { opacity: 0; }
+  }
+  @keyframes tv {
+    0% { opacity: 0.15; } 12% { opacity: 0.5; } 20% { opacity: 0.25; } 35% { opacity: 0.6; } 48% { opacity: 0.2; }
+    60% { opacity: 0.45; } 75% { opacity: 0.3; } 88% { opacity: 0.55; } 100% { opacity: 0.15; }
+  }
+  @keyframes off { 0%, 70% { opacity: 0; } 71%, 100% { opacity: 1; } }
+  @keyframes on { 0%, 30% { opacity: 1; } 31%, 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -138.564 120 138.564" width="120" height="138.564">
+<title>th[is] logo</title>
+<path id="left" fill="#f58113" fill-rule="evenodd" d="M 10.1,-132.733 L 0,-138.564 L 0,-127.017 L 0.0999908,-126.959 z M 10.1,-51.9038 L 10,-51.9615 L 10,-98.1495 L 10.1,-98.0918 L 10.1,-109.639 L 10,-109.697 L 20,-115.47 L 20.1,-115.412 L 30.1,-121.186 L 19.9,-127.075 L 9.89999,-121.301 L 10,-121.244 L 0,-115.47 L 0,-57.6195 L 10.1,-51.7883 z M 30.1,-51.9038 L 30.1,-52.0193 L 30,-51.9615 L 30,-86.6025 L 30.1,-86.5448 L 30.1,-98.0918 L 30,-98.1495 L 40,-103.923 L 40.1,-103.865 L 50.1,-109.639 L 39.9,-115.528 L 29.9,-109.754 L 30,-109.697 L 20,-103.923 L 19.9,-103.981 L 19.9,-92.4338 L 20,-92.376 L 20,-46.188 L 19.9,-46.2458 L 19.9,-46.0148 z M 10.1,-28.8098 L 10,-28.8675 L 10,-40.4145 L 10.1,-40.3568 L 10.1,-40.4723 L 0,-46.3035 L 0,-34.5255 L 10.1,-28.6943 z M 30.1,-28.8098 L 30.1,-28.9252 L 30,-28.8675 L 30,-40.4145 L 30.1,-40.4722 L 30.1,-40.5877 L 19.9,-34.6987 L 20,-34.641 L 20,-23.094 L 19.9,-23.1517 L 19.9,-22.9208 z M 10,-5.7735 L 10,-17.3205 L 10.1,-17.2628 L 10.1,-17.3783 L 0,-23.2095 L 0,-11.4315 L 9.90001,-5.71576 z"/>
+<path id="bottom" fill="#bdbcbc" fill-rule="evenodd" d="M 80,-69.282 L 90,-75.0555 L 90,-74.9401 L 90.2,-75.0555 L 80,-80.9445 L 79.9,-80.8868 L 80,-80.829 L 70,-75.0555 L 69.9,-75.1133 L 69.8,-75.0555 L 80,-69.1666 z M 110.1,-63.5663 L 110.1,-74.9978 L 110,-75.0555 L 100,-69.282 L 100,-69.3975 L 99.9,-69.3398 L 99.9,-57.6773 z M 30,-40.299 L 30,-40.4145 L 70,-63.5085 L 70,-63.3931 L 70.2,-63.5085 L 60,-69.3975 L 59.9,-69.3398 L 60,-69.282 L 30,-51.9615 L 30,-52.077 L 20,-46.3035 L 20,-46.188 L 10,-51.9615 L 10,-52.077 L 0,-57.8505 L 0,-46.0725 L 10,-40.299 L 10,-40.4145 L 20,-34.641 L 20,-34.5255 z M 90.1,-52.0193 L 90.1,-63.6817 L 90,-63.624 L 90,-63.5085 L 80,-57.735 L 80,-57.8505 L 79.9,-57.7928 L 79.9,-46.1303 z M 70.1,-40.4722 L 70.1,-52.1347 L 70,-52.077 L 70,-51.9615 L 30,-28.8675 L 30,-28.983 L 20,-23.2095 L 20,-23.094 L 10,-28.8675 L 10,-28.983 L 0,-34.7565 L 0,-22.9785 L 10,-17.205 L 10,-17.3205 L 20,-11.547 z M 10,-5.7735 L 10,-5.88896 L 0,-11.6625 L 0,-0 z"/>
+<path id="top" fill="#303237" fill-rule="evenodd" d="M 40.1,-115.412 L 9.90001,-132.848 L 0,-127.133 L 0,-127.017 L 10,-121.244 L 9.90001,-121.186 L 10,-121.128 L 20,-126.902 L 29.8,-121.244 L 19.8,-115.47 L 19.9,-115.412 L 20,-115.47 L 30,-109.697 L 29.9,-109.639 L 30,-109.581 z M 20.1,-103.981 L 20,-103.923 L 10,-109.697 L 10.1,-109.754 L 9.89999,-109.87 L 9.89999,-98.0918 L 10,-98.0341 L 10,-98.1495 L 20,-92.376 L 20,-92.2606 L 20.1,-92.2028 z M 100.1,-57.7928 L 100.1,-69.3398 L 100,-69.282 L 100,-80.829 L 49.9,-109.754 L 39.8,-103.923 L 39.9,-103.865 L 40,-103.923 L 80,-80.829 L 79.9,-80.7713 L 89.9,-74.9978 L 90,-75.0555 L 90,-63.5085 L 89.9,-63.4508 L 89.9,-51.9038 z M 80.1,-46.2458 L 80.1,-57.7928 L 80,-57.735 L 80,-69.282 L 80.1,-69.3398 L 70.1,-75.1133 L 70,-75.0555 L 30,-98.1495 L 30.1,-98.2073 L 29.9,-98.3227 L 29.9,-86.5448 L 30,-86.487 L 30,-86.6025 L 60,-69.282 L 59.9,-69.2243 L 69.9,-63.4508 L 70,-63.5085 L 70,-51.9615 L 69.9,-51.9038 L 69.9,-40.3568 z M 120,-69.282 L 110,-75.0555 L 109.9,-74.9978 L 109.9,-63.4508 z"/>
+</svg>
+<script>
+// ?debug: there's no console on a Chromecast, so show errors, frame rate and browser on screen.
+// A separate script, so it also catches the main script failing to parse.
+if (/[?&]debug/.test(location.search)) {
+  const d = document.createElement('pre'), fps = document.createTextNode(''), log = m => d.append(m + '\n');
+  d.style.cssText = 'position:fixed;left:8px;top:8px;margin:0;color:#0f0;background:#000a;font:18px monospace;white-space:pre-wrap;max-width:95vw;z-index:9';
+  d.append(fps, '\n'); document.documentElement.append(d);
+  addEventListener('error', e => log('ERROR ' + e.message + ' (line ' + e.lineno + ')'));
+  log(navigator.userAgent); log('screen ' + innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio);
+  let n = 0; const tick = () => { n++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  setInterval(() => { fps.data = n + ' fps, ' + innerWidth + 'x' + innerHeight; n = 0; }, 1000);
+}
+</script>
+<script>
+// A rainy evening at the office window: a cat asleep on the sill, the desk lamp on, and a steaming
+// th[is] mug. The room, cat and mug are pictures (made with ChatGPT); rain, steam and drops are drawn here.
+// Made for an old Chromecast (Chrome 90): everything is painted once, and only small layers move,
+// by CSS transform/opacity animations, so no script runs per frame.
+// Knobs (URL params), e.g. index.html?rain=2&scale=0.75
+const q = new URLSearchParams(location.search);
+const num = (name, def) => q.has(name) ? +q.get(name) : def;
+const RAIN = Math.max(0, num('rain', 1));   // 0 = dry, 2 = pouring
+const SCALE = num('scale', 1) || 1;          // render resolution of the painted layers
+const SW = 1672, SH = 941;                   // stage = room.jpg's pixels
+// measured in room.jpg: the glass, its two bars, and where the cat and mug go
+const G = { x: 544, y: 0, w: 708, h: 579 };
+const BARS = [[846, 0, 31, 579], [544, 217, 708, 33]];
+const PANES = [[544, 846], [877, 1252]], ROWS = [[0, 217], [250, 579]];   // the panes between frame and bars
+// a random spot for a drop of radius r, clear of the frame and the bars; `upper` leaves room to run down
+function spot(r, upper) {
+  const [x0, x1] = PANES[Math.random() * 2 | 0], [y0, y1] = ROWS[Math.random() * 2 | 0], m = r + 4;
+  return [rand(x0 + m, x1 - m), rand(y0 + m, upper ? Math.max(y0 + m, y1 - 40) : y1 - m)];
+}
+const CAT = { x: 566, w: 300, bottom: 641 };
+const MUG = { cx: 990, w: 165, bottom: 876 };
+// lit windows in the city, found by colour in room.jpg: x, y, w, h and the window's colour with its light off.
+// lights.png holds each window (LIGHTS_PAD px larger) unlit, its glow blended into the wall (row 1), and in TV blue (row 2), at LIGHTS_X
+const WINDOWS = [[1085,118,18,27,"#2d2c33"],[1118,119,16,11,"#442919"],[1119,170,14,25,"#242c3c"],[1090,181,12,13,"#292d3a"],[1179,187,8,6,"#2d282e"],[1156,195,12,10,"#192735"],[1178,195,8,6,"#272534"],[955,204,16,8,"#1b2839"],[990,204,17,8,"#19273e"],[1085,255,18,12,"#2e2f34"],[1118,255,16,12,"#272d3a"],[690,277,4,7,"#2e2d35"],[955,280,16,24,"#1e3147"],[990,280,17,24,"#222d3a"],[548,285,4,7,"#2d2526"],[618,286,13,21,"#2d2d37"],[1156,286,13,18,"#232836"],[554,290,4,15,"#212734"],[665,299,5,6,"#302e32"],[891,317,4,7,"#1c3043"],[1023,324,17,29,"#2d2a2d"],[1056,325,17,28,"#2b292e"],[955,326,15,23,"#252c38"],[758,332,12,10,"#212636"],[569,334,7,10,"#242c3e"],[728,342,13,13,"#2b3237"],[604,373,18,28,"#232532"],[642,373,16,28,"#272731"],[660,373,15,28,"#2d2a2c"],[727,375,15,24,"#272d39"],[1023,377,17,28,"#2c2932"],[1056,377,17,28,"#34272e"],[835,383,4,16,"#1e2531"],[798,386,7,9,"#3a2c25"],[762,419,16,20,"#2c2c30"],[797,419,18,19,"#242a34"],[642,425,34,29,"#2c2f35"],[882,466,15,35,"#382c23"],[915,466,19,35,"#342c26"],[952,467,19,34,"#332b23"],[760,468,19,13,"#35292c"],[798,468,18,13,"#2d272a"]];
+const LIGHTS_X = [0,23,44,63,80,93,110,123,144,166,189,210,219,240,262,271,289,307,316,326,335,357,379,399,416,428,446,469,490,510,530,552,574,583,595,616,639,678,698,722,746,770], LIGHTS_ROW = 39, LIGHTS_PAD = 2;
+const FLICKER = num('flicker', 8);   // windows with a flickering light; 3 of them are a TV
+const SWITCH = num('switch', 12);
+const DROPS = num('drops', 16);      // drops that splat on the glass and run down
+const STILL = num('still', 140);     // drops that stay on the glass    // windows whose light goes off and on now and then
+
+const LW = 120, LH = 138.564, faces = ['left', 'bottom', 'top'].map(id => new Path2D(document.getElementById(id).getAttribute('d')));
+const rand = (a, b) => a + Math.random() * (b - a);
+const stage = document.getElementById('stage');
+const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+let R;   // device pixels per stage px
+
+// a canvas placed on the stage at stage px, with enough backing pixels to stay sharp
+function layer(x, y, w, h, parent = stage) {
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(w * R); c.height = Math.ceil(h * R);
+  c.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  parent.appendChild(c);
+  const g = c.getContext('2d');
+  g.scale(c.width / w, c.height / h);
+  return [c, g];
+}
+function div(x, y, w, h, css, parent = stage) {
+  const d = document.createElement('div');
+  d.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;${css}`;
+  parent.appendChild(d);
+  return d;
+}
+function img(src, x, y, w, h) {
+  const i = document.createElement('img');
+  i.src = src; i.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  stage.appendChild(i);
+  return i;
+}
+const radial = (g, x, y, r, stops) => {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  stops.forEach(([o, c]) => gr.addColorStop(o, c));
+  return gr;
+};
+
+// rain: a tile of streaks, scrolled down by CSS; the tile wraps both ways so the loop has no seam
+function rainTile(n, len, alpha, width) {
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(300 * R); c.height = Math.ceil(450 * R);
+  const g = c.getContext('2d'); g.scale(R, R); g.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const x = rand(0, 300), y = rand(0, 450), l = rand(len[0], len[1]);
+    g.strokeStyle = `rgba(200,215,255,${rand(alpha[0], alpha[1])})`; g.lineWidth = rand(width[0], width[1]);
+    for (const dx of [-300, 0, 300]) for (const dy of [-450, 0, 450]) {
+      g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx, y + dy + l); g.stroke();
+    }
+  }
+  return c.toDataURL();
+}
+
+// Rain drops on the glass are tiny lenses: they show the scene behind them shrunk by LENS and upside down,
+// darker at the edge where the water bends the light away, with a glint of the lamp.
+const LENS = 1 / 4.5;
+function lens(g, room, gx, gy, cx, cy, r) {            // the scene around (gx, gy), drawn into a drop centred at (cx, cy)
+  const k = r / LENS;
+  g.save(); g.beginPath(); g.ellipse(cx, cy, r, r * 1.08, 0, 0, 7); g.clip();
+  g.translate(cx, cy); g.scale(-1, -1);
+  g.drawImage(room, gx - k, gy - k * 1.08, 2 * k, 2.16 * k, -r, -r * 1.08, 2 * r, 2.16 * r);
+  g.restore();
+}
+function rim(g, cx, cy, r) {
+  g.save(); g.beginPath(); g.ellipse(cx, cy, r, r * 1.08, 0, 0, 7); g.clip();
+  g.fillStyle = radial(g, cx, cy, r * 1.08, [[0.5, 'rgba(5,10,20,0)'], [1, 'rgba(5,10,20,0.45)']]);
+  g.fillRect(cx - r, cy - r * 1.08, 2 * r, 2.16 * r);
+  g.fillStyle = radial(g, cx + r * 0.2, cy + r * 0.55, r * 0.6, [[0, 'rgba(255,225,180,0.3)'], [1, 'rgba(255,225,180,0)']]);
+  g.fillRect(cx - r, cy - r * 1.08, 2 * r, 2.16 * r);
+  g.restore();
+  g.fillStyle = 'rgba(255,240,215,0.6)';
+  g.beginPath(); g.ellipse(cx - r * 0.4, cy - r * 0.45, r * 0.16, r * 0.11, -0.6, 0, 7); g.fill();
+}
+
+async function build() {
+  const [room, mug, cat] = await Promise.all(['room.jpg', 'mug.webp', 'cat.webp'].map(load));
+  const s = Math.max(innerWidth / SW, innerHeight / SH);
+  R = s * devicePixelRatio * SCALE;
+  stage.innerHTML = '';
+  stage.style.transform = `translate(${(innerWidth - SW * s) / 2}px,${(innerHeight - SH * s) / 2}px) scale(${s})`;
+
+  // the room, with still drops on the glass and the mug's shadow on the desk
+  const [, g] = layer(0, 0, SW, SH);
+  g.drawImage(room, 0, 0, SW, SH);
+  g.fillStyle = radial(g, 0, 0, 1, [[0, 'rgba(40,15,0,0.5)'], [1, 'rgba(40,15,0,0)']]);
+  g.save(); g.translate(MUG.cx + 14, MUG.bottom - 4); g.scale(MUG.w * 0.62, 14); g.fillRect(-1, -1, 2, 2); g.restore();
+  // drops that stay on the glass: painted into the room once, so they cost nothing per frame
+  if (RAIN > 0) for (let i = 0; i < STILL; i++) {
+    const r = rand(1.2, 3.6), [x, y] = spot(r);
+    lens(g, room, x, y, x, y, r); rim(g, x, y, r);
+  }
+
+  // city lights: the window's own lit pixels, unlit, laid over it: a quick dip now and then (a bulb
+  // flickering), for a while (light off), or in blue (a TV). Behind the rain, so they come first.
+  const wins = WINDOWS.map((w, i) => [...w, LIGHTS_X[i]]).sort(() => Math.random() - 0.5);
+  wins.slice(0, FLICKER + SWITCH).forEach(([x, y, w, h, , sx], i) => {
+    const tv = i < Math.min(3, FLICKER), flick = i < FLICKER;
+    const anim = tv ? `tv ${rand(2.5, 4).toFixed(1)}s ${-rand(0, 4).toFixed(1)}s step-end infinite`
+      : flick ? `flicker ${rand(5, 12).toFixed(1)}s ${-rand(0, 12).toFixed(1)}s linear infinite`
+      : `${i % 3 ? 'off' : 'on'} ${rand(25, 90).toFixed(1)}s ${-rand(0, 90).toFixed(1)}s linear infinite`;
+    div(x - LIGHTS_PAD, y - LIGHTS_PAD, w + 2 * LIGHTS_PAD, h + 2 * LIGHTS_PAD, `background:url(lights.png) ${-sx}px ${tv ? -LIGHTS_ROW : 0}px;opacity:0;animation:${anim}`).className = 'anim';
+  });
+
+  // behind the glass: the rain, and drops running down
+  if (RAIN > 0) {
+    const glass = div(G.x, G.y, G.w, G.h, 'overflow:hidden');
+    const slant = div(-120, -120, G.w + 240, G.h + 240, 'transform:rotate(8deg)', glass);
+    [[Math.round(90 * RAIN), [14, 30], [0.14, 0.28], [0.8, 1.2], 0.75], [Math.round(35 * RAIN), [26, 48], [0.25, 0.45], [1.2, 1.8], 0.5]]
+      .forEach(([n, len, alpha, width, dur]) => {
+        div(0, -450, G.w + 240, G.h + 690, `background:url(${rainTile(n, len, alpha, width)});background-size:300px 450px;` +
+          `animation:fall ${dur}s linear infinite`, slant).className = 'anim';
+      });
+    // running drops: each splats on suddenly, sits a while, then runs down faster and faster and off the
+    // bottom; next time round it lands somewhere else. The drop is a rounded window that moves; inside it a
+    // strip of the scene, shrunk and upside down, moves the other way at LENS speed, so the drop always shows
+    // what is behind it now. Both only move (transform), as keyframes of their own for each drop.
+    let css = '';
+    const fall = G.h + 30, bottom = G.y + G.h + fall;
+    for (let i = 0; i < DROPS; i++) {
+      const r = rand(2.6, 5.5), w = 2 * r, h = 2.16 * r;
+      const d = div(0, 0, w, h, 'overflow:hidden;border-radius:50%', glass);
+      const [inner, ig] = layer(0, 0, w, 1, d);
+      rim(layer(0, 0, w, h, d)[1], r, h / 2, r);
+      const land = () => {
+        const [gx, gy] = spot(r, true), x = gx - G.x, y = gy - G.y;
+        d.style.left = (x - r) + 'px'; d.style.top = (y - h / 2) + 'px';
+        // the strip: the scene from just above the drop down to past where it leaves the glass, flipped
+        const top = gy - h / LENS, ih = (bottom + h / LENS - top) * LENS;
+        inner.width = Math.ceil(w * R); inner.height = Math.ceil(ih * R);
+        inner.style.height = ih + 'px'; inner.style.top = (h / 2 - (bottom + h / LENS - gy) * LENS) + 'px';
+        ig.setTransform(inner.width / w, 0, 0, inner.height / ih, 0, 0);
+        ig.translate(w, ih); ig.scale(-1, -1);
+        ig.drawImage(room, gx - r / LENS, top, w / LENS, ih / LENS, 0, 0, w, ih);
+      };
+      land();
+      d.addEventListener('animationiteration', e => { if (e.target === d) land(); });
+      const splat = rand(0, 40), run = splat + rand(25, 45), off = Math.min(run + rand(8, 20), 99.9);
+      const frames = k => `0%, ${splat.toFixed(2)}% { opacity: 0; transform: translateY(0); }
+        ${(splat + 0.01).toFixed(2)}% { opacity: 1; transform: translateY(0); }
+        ${run.toFixed(2)}% { opacity: 1; transform: translateY(${3 * k}px); animation-timing-function: ease-in; }
+        ${off.toFixed(2)}% { opacity: 1; transform: translateY(${fall * k}px); }
+        ${(off + 0.01).toFixed(2)}%, 100% { opacity: 0; transform: translateY(${fall * k}px); }`;
+      css += `@keyframes drop${i} { ${frames(1)} }\n@keyframes lens${i} { ${frames(LENS)} }\n`;
+      const t = `${rand(30, 80).toFixed(1)}s ${-rand(0, 80).toFixed(1)}s linear infinite`;
+      d.className = inner.className = 'anim';
+      d.style.animation = `drop${i} ${t}`; inner.style.animation = `lens${i} ${t}`;
+    }
+    document.head.appendChild(document.createElement('style')).textContent = css;
+    // the window bars and the plant stand in front of the rain: copies of them from the room picture
+    for (const [x, y, w, h] of BARS) layer(x, y, w, h)[1].drawImage(room, x, y, w, h, 0, 0, w, h);
+    img('plant.webp', 1110, 340, 142, 240);
+  }
+
+  // the cat on the sill, breathing slowly
+  const ch = CAT.w * cat.height / cat.width;
+  const c = img('cat.webp', CAT.x, CAT.bottom - ch, CAT.w, ch);
+  c.className = 'anim';
+  c.style.cssText += ';transform-origin:50% 100%;animation:breathe 2.2s ease-in-out infinite alternate';
+
+  // the mug with the th[is] logo printed on it: multiplied, so it takes the mug's shading
+  const mh = MUG.w * mug.height / mug.width, mx = MUG.cx - MUG.w / 2, my = MUG.bottom - mh;
+  const [, mg] = layer(mx, my, MUG.w, mh);
+  mg.drawImage(mug, 0, 0, MUG.w, mh);
+  mg.globalCompositeOperation = 'multiply';
+  const lh = mh * 0.3;
+  mg.save(); mg.translate(MUG.w * 0.36 - lh * LW / LH / 2, mh * 0.6 - lh / 2 + lh); mg.scale(lh / LH, lh / LH);
+  faces.forEach((p, i) => { mg.fillStyle = ['#f58113', '#bdbcbc', '#303237'][i]; mg.fill(p, 'evenodd'); });
+  mg.restore();
+
+  // steam from the coffee: three soft wisps, staggered
+  for (let i = 0; i < 3; i++) {
+    const [sc, sg] = layer(MUG.cx - 22 - 60 + (i - 1) * 16, my + 42 - 215, 120, 220);
+    for (let j = 0; j < 12; j++) {
+      const y = 200 - j * 15, x = 60 + Math.sin(j * 0.9 + i) * 14, r = 16 + j * 1.2;
+      sg.fillStyle = radial(sg, x, y, r, [[0, 'rgba(255,255,255,0.3)'], [1, 'rgba(255,255,255,0)']]);
+      sg.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    sc.className = 'anim';
+    sc.style.cssText += `;opacity:0;transform-origin:50% 100%;animation:${i % 2 ? 'steamB' : 'steamA'} 7.5s ${(-i * 2.5).toFixed(1)}s ease-out infinite`;
+  }
+}
+let resizing;
+addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(build, 300); });
+build();
+</script>
+</body>
+</html>
