@@ -18,6 +18,12 @@
 <path id="top" fill="#303237" fill-rule="evenodd" d="M 40.1,-115.412 L 9.90001,-132.848 L 0,-127.133 L 0,-127.017 L 10,-121.244 L 9.90001,-121.186 L 10,-121.128 L 20,-126.902 L 29.8,-121.244 L 19.8,-115.47 L 19.9,-115.412 L 20,-115.47 L 30,-109.697 L 29.9,-109.639 L 30,-109.581 z M 20.1,-103.981 L 20,-103.923 L 10,-109.697 L 10.1,-109.754 L 9.89999,-109.87 L 9.89999,-98.0918 L 10,-98.0341 L 10,-98.1495 L 20,-92.376 L 20,-92.2606 L 20.1,-92.2028 z M 100.1,-57.7928 L 100.1,-69.3398 L 100,-69.282 L 100,-80.829 L 49.9,-109.754 L 39.8,-103.923 L 39.9,-103.865 L 40,-103.923 L 80,-80.829 L 79.9,-80.7713 L 89.9,-74.9978 L 90,-75.0555 L 90,-63.5085 L 89.9,-63.4508 L 89.9,-51.9038 z M 80.1,-46.2458 L 80.1,-57.7928 L 80,-57.735 L 80,-69.282 L 80.1,-69.3398 L 70.1,-75.1133 L 70,-75.0555 L 30,-98.1495 L 30.1,-98.2073 L 29.9,-98.3227 L 29.9,-86.5448 L 30,-86.487 L 30,-86.6025 L 60,-69.282 L 59.9,-69.2243 L 69.9,-63.4508 L 70,-63.5085 L 70,-51.9615 L 69.9,-51.9038 L 69.9,-40.3568 z M 120,-69.282 L 110,-75.0555 L 109.9,-74.9978 L 109.9,-63.4508 z"/>
 </svg>
 <script>
+// Chromecasts run an old Chrome (< 99) without roundRect; a missing one throws and freezes the animation
+for (const P of [CanvasRenderingContext2D.prototype, Path2D.prototype]) if (!P.roundRect) P.roundRect = function (x, y, w, h, r = 0) {
+  const [tl, tr = tl, br = tl, bl = tr] = [].concat(r);
+  this.moveTo(x + tl, y); this.arcTo(x + w, y, x + w, y + h, tr); this.arcTo(x + w, y + h, x, y + h, br);
+  this.arcTo(x, y + h, x, y, bl); this.arcTo(x, y, x + w, y, tl); this.closePath();
+};
 // Knobs (URL params), e.g. index.html?n=150&scale=0.5
 const q = new URLSearchParams(location.search);
 const N = +q.get('n') || 220;          // flame particles; lower if the Pi stutters
